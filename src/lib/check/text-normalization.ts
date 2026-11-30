@@ -21,3 +21,22 @@ export function normalizeCheckText(value: string) {
 export function checkTokens(value: string) {
   return normalizeCheckText(value).split(/\s+/).filter(Boolean);
 }
+
+const readableLetter = /\p{Script=Arabic}|[A-Za-z]/u;
+const minimumReadableShare = 0.6;
+
+/**
+ * True for text whose letters are mostly neither Arabic nor basic Latin, such
+ * as Arabic that was decoded with the wrong encoding ("ÿßÿ∑ŸÑŸàÿß"). Sending
+ * it on would let the similarity judge read a meaning into noise.
+ */
+export function isUnreadableCheckText(value: string) {
+  const letters = value.match(/\p{L}/gu) ?? [];
+
+  if (letters.length === 0) {
+    return true;
+  }
+
+  const readable = letters.filter((letter) => readableLetter.test(letter)).length;
+  return readable / letters.length < minimumReadableShare;
+}

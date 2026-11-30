@@ -1,6 +1,7 @@
 import { executeCheck } from "@/lib/check/service";
 import { recordCheckRun } from "@/lib/analytics/record-check-run";
 import { isVagueCheckPrompt } from "@/lib/check/input-validation";
+import { isUnreadableCheckText } from "@/lib/check/text-normalization";
 import { isCheckType, type CheckResponse, type CheckType } from "@/lib/check/types";
 import {
   isHadithCollectionSelection,
@@ -79,6 +80,14 @@ export async function POST(request: Request) {
 
   if (text.length > 2000) {
     return errorResponse("Check text must be 2,000 characters or fewer.", "check_text_too_long", 400, body.checkType, language);
+  }
+
+  if (isUnreadableCheckText(text)) {
+    const message = language === "arabic"
+      ? "تعذّرت قراءة هذا النص. ألصق العبارة بحروف عربية أو إنجليزية."
+      : "This text couldn't be read. Paste the wording in Arabic or English letters.";
+
+    return errorResponse(message, "check_text_unreadable", 400, body.checkType, language);
   }
 
   if (isVagueCheckPrompt(text)) {
