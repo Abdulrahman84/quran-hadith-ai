@@ -50,7 +50,8 @@ Done (in `fastlane/metadata`):
 
 Next:
 - [ ] Upload: iOS promo text can change any time; keywords and description ship with the next version. The Play listing can be updated any time.
-- [ ] Screenshots in Arabic and English: lead with a cited answer, then the hadith check.
+- [x] Raw screenshots in Arabic and English (`fastlane/screenshots/ios`, Play crops in `fastlane/metadata/android/*/images`): cited answer, sources, check, home.
+- [ ] Add caption frames to the screenshots, and an English "check a text" shot.
 - [ ] Keep searchable terms in the subtitle and short description: hadith, tafsir, Quran search, Islamic Q&A, authentic sources.
 - [ ] Ask for a review after a user's 3rd good search, not on first launch.
 
