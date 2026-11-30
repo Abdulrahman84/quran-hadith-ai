@@ -1,1 +1,1 @@
-quran,hadith,tafsir,islam,bukhari,muslim,ayah,verse,sunnah,ibn kathir,tabari,islamic
+islam,islamic,sunnah,sahih,bukhari,muslim,ayah,verse,surah,koran,ibn kathir,tabari,verify,authentic

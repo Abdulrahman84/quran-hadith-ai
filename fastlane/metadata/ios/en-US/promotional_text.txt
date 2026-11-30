@@ -1,1 +1,1 @@
-Ask about the Quran and hadith and get a short answer built only from the texts it cites, each one linked to its source.
+General chatbots answer from memory and can invent a hadith. Sanad looks up the real Quran, tafsir and hadith texts first, and shows each one with its source.

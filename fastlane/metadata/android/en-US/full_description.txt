@@ -1,5 +1,7 @@
 Sanad answers questions about the Quran and hadith from the sources themselves, and shows you those sources.
 
+Why not ask a general AI chatbot? Chatbots answer from memory, so they can invent a hadith, misquote a verse or make up a grade, and still sound sure. Sanad looks up the actual text first. If it can't find a source, it tells you instead of guessing.
+
 Ask a question in Arabic or English. Sanad searches the Quran, six tafsir works and the six major hadith collections, shows the texts it found with their references, then writes a short answer using only those texts. Each point in the answer carries a number that links to its source, so you can read it yourself.
 
 CHECK A TEXT
