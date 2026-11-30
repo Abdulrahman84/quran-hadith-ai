@@ -1,79 +1,10 @@
+import { formatSourceRecordTitle } from "@/lib/retrieval/source-display";
 import type { RetrievalLanguage, SourceRecord } from "@/lib/retrieval/types";
 
-export function arabicRecordTitle(record: SourceRecord) {
-  if (record.sourceKind === "quran") {
-    return `القرآن - ${arabicReferenceSuffix(record)}`;
-  }
-
-  if (record.sourceKind === "tafsir") {
-    return `${arabicTafsirSourceName(record)} - ${arabicReferenceSuffix(record)}`;
-  }
-
-  return `${arabicHadithCollectionName(record)} ${record.reference}`.trim();
-}
-
-export const arabicTafsirSourceLabels = new Map<string, string>([
-  ["tabary", "تفسير الطبري"],
-  ["tabari", "تفسير الطبري"],
-  ["katheer", "تفسير ابن كثير"],
-  ["ibn-kathir", "تفسير ابن كثير"],
-  ["baghawy", "تفسير البغوي"],
-  ["baghawi", "تفسير البغوي"],
-  ["saady", "تفسير السعدي"],
-  ["saadi", "تفسير السعدي"],
-  ["moyassar", "التفسير الميسر"],
-  ["muyassar", "التفسير الميسر"],
-  ["mokhtasar", "المختصر في التفسير"],
-  ["mukhtasar", "المختصر في التفسير"],
-]);
-
-export function arabicTafsirSourceName(record: SourceRecord) {
-  const collectionLabel = arabicTafsirSourceLabels.get(record.collection.toLowerCase());
-
-  if (collectionLabel) {
-    return collectionLabel;
-  }
-
-  if (record.tafsirSource && !/[A-Za-z]/.test(record.tafsirSource)) {
-    return record.tafsirSource.split(/[،,]/)[0]?.trim() || "التفسير";
-  }
-
-  return "التفسير";
-}
-
-export function arabicReferenceSuffix(record: SourceRecord) {
-  return record.surahName ? `سورة ${record.surahName} ${record.reference}` : record.reference;
-}
-
-export function arabicHadithCollectionName(record: SourceRecord) {
-  const collection = record.collection.toLowerCase();
-  const displayName = record.displayName.toLowerCase();
-
-  if (collection.includes("bukhari") || displayName.includes("bukhari")) {
-    return "صحيح البخاري";
-  }
-
-  if (collection.includes("muslim") || displayName.includes("muslim")) {
-    return "صحيح مسلم";
-  }
-
-  if (collection.includes("abudawud") || collection.includes("abu-dawud") || displayName.includes("abu dawud")) {
-    return "سنن أبي داود";
-  }
-
-  if (collection.includes("tirmidhi") || displayName.includes("tirmidhi")) {
-    return "جامع الترمذي";
-  }
-
-  if (collection.includes("nasai") || collection.includes("nasa") || displayName.includes("nasa")) {
-    return "سنن النسائي";
-  }
-
-  if (collection.includes("majah") || displayName.includes("majah")) {
-    return "سنن ابن ماجه";
-  }
-
-  return "كتاب الحديث";
+// One title function for cards, citation chips and the model's citation pack,
+// so a book is never named one way on screen and another way in a chip.
+function arabicRecordTitle(record: SourceRecord) {
+  return formatSourceRecordTitle(record, "ar");
 }
 
 export function arabicRecordMetadata(record: SourceRecord) {
