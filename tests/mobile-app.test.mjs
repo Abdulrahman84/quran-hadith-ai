@@ -135,3 +135,18 @@ test("The logo, favicon and app icons all come from the vector mark", () => {
     assert.ok(fs.existsSync(path.join(process.cwd(), file)), `${file} is missing`);
   }
 });
+
+test("The iOS app ships English and Arabic localizations, so the App Store lists both languages", () => {
+  const project = readSource("ios/App/App.xcodeproj/project.pbxproj");
+  const infoPlist = readSource("ios/App/App/Info.plist");
+
+  assert.match(project, /knownRegions = \([^)]*\bar,[^)]*\);/);
+  assert.match(project, /path = ar\.lproj\/InfoPlist\.strings;/);
+  assert.match(project, /path = en\.lproj\/InfoPlist\.strings;/);
+  assert.match(project, /InfoPlist\.strings in Resources/);
+  assert.match(infoPlist, /<string>ar<\/string>/);
+
+  for (const language of ["en", "ar"]) {
+    assert.ok(fs.existsSync(path.join(process.cwd(), `ios/App/App/${language}.lproj/InfoPlist.strings`)));
+  }
+});
