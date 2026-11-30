@@ -32,10 +32,10 @@ Done:
 - [x] Per-page titles and descriptions; dashboard set to `noindex`
 - [x] Social preview image (`src/app/opengraph-image.tsx`)
 - [x] WebSite structured data
+- [x] English at its own URLs under `/en`, with `hreflang` links and both languages in the sitemap
 
 Next:
 - [ ] Submit `https://sanaddai.com/sitemap.xml` in Google Search Console after deploying.
-- [ ] Serve English at its own URLs (for example `/en`) with `hreflang`. The site loads in Arabic and switches language in the browser, so search engines likely see only Arabic.
 - [ ] Public pages people can land on from search, for example `/topics/patience`, `/surah/2/255`, `/hadith/bukhari/1`. Each shows the real text and its citation, with its own title, description and preview image.
 - [ ] Shareable answers: a link that opens a read-only answer page, so every share brings in new visitors.
 

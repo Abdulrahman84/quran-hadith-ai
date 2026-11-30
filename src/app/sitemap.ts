@@ -1,11 +1,16 @@
 import type { MetadataRoute } from "next";
 
-import { indexedRoutes, siteUrl } from "@/lib/site";
+import { localizedPath, publicRoutes, siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return indexedRoutes.map((route) => ({
-    url: `${siteUrl}${route === "/" ? "" : route}`,
-    changeFrequency: route === "/" ? "weekly" : "monthly",
-    priority: route === "/" ? 1 : 0.6,
-  }));
+  return publicRoutes.flatMap((route) => {
+    const languages = { ar: `${siteUrl}${localizedPath(route, "ar")}`, en: `${siteUrl}${localizedPath(route, "en")}` };
+
+    return (["ar", "en"] as const).map((language) => ({
+      url: languages[language],
+      changeFrequency: route === "/" ? "weekly" : "monthly",
+      priority: route === "/" ? 1 : 0.6,
+      alternates: { languages },
+    }));
+  });
 }

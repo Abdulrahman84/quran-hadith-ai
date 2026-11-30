@@ -9,7 +9,7 @@ import { TextSections, type TextSection } from "@/components/info/text-sections"
 const issuesUrl = "https://github.com/Abdulrahman84/quran-hadith-ai/issues/new";
 
 export default function SupportPage() {
-  const { t } = useI18n();
+  const { localize, t } = useI18n();
 
   const sections: TextSection[] = [
     {
@@ -43,7 +43,7 @@ export default function SupportPage() {
       <InfoHero eyebrow={t("support.eyebrow")} intro={t("support.intro")} title={t("support.title")} />
       <TextSections sections={sections} />
       <p className="info-section">
-        <Link className="text-section-link" href="/privacy">
+        <Link className="text-section-link" href={localize("/privacy")}>
           {t("support.privacyLink")}
         </Link>
       </p>
