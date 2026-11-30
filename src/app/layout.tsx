@@ -7,6 +7,7 @@ import { NativeAppBridge } from "@/components/native/native-app-bridge";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { isNativeApp } from "@/lib/native-app";
+import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
@@ -28,9 +29,54 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: siteName,
+  alternateName: "سند",
+  url: siteUrl,
+  description: siteDescription,
+  inLanguage: ["ar", "en"],
+};
+
 export const metadata: Metadata = {
-  title: "سند | Sanad AI",
-  description: "A citation-first Quran, tafsir, and Sunnah assistant.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "سند | Sanad AI: Quran, Tafsir & Hadith with Sources",
+    template: "%s | سند Sanad AI",
+  },
+  description: siteDescription,
+  applicationName: siteName,
+  keywords: [
+    "Quran search",
+    "hadith search",
+    "tafsir",
+    "authentic hadith",
+    "hadith grade",
+    "verify hadith",
+    "Sahih al-Bukhari",
+    "Sahih Muslim",
+    "Ibn Kathir",
+    "بحث في القرآن",
+    "بحث في الحديث",
+    "تخريج حديث",
+    "التفسير",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName,
+    title: "Sanad AI: Quran, Tafsir & Hadith with Sources",
+    description: siteDescription,
+    locale: "ar_SA",
+    alternateLocale: ["en_US"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sanad AI: Quran, Tafsir & Hadith with Sources",
+    description: siteDescription,
+  },
   verification: {
     google: "P4KIgp2oN1afFuRDLRHg20NkD-cAUvc-WTVaow1cbuk",
   },
@@ -63,6 +109,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         <ConvexClientProvider>
           <I18nProvider>
             <SiteHeader />
