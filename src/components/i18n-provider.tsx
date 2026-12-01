@@ -14,6 +14,7 @@ import {
 } from "@/lib/i18n";
 import { isNativeApp } from "@/lib/native-app";
 import { localizedPath, pathWithoutLanguage } from "@/lib/site";
+import { trackEvent } from "@/lib/web-analytics";
 
 type I18nContextValue = {
   language: Language;
@@ -74,6 +75,10 @@ export function I18nProvider({ children, routeLanguage }: { children: ReactNode;
 
   const setLanguage = useCallback(
     (nextLanguage: Language) => {
+      if (nextLanguage !== language) {
+        trackEvent("Language Switch", { from: language, to: nextLanguage });
+      }
+
       window.localStorage.setItem(languageStorageKey, nextLanguage);
       window.dispatchEvent(new Event(languageChangeEvent));
 
@@ -81,7 +86,7 @@ export function I18nProvider({ children, routeLanguage }: { children: ReactNode;
         router.push(localizedPath(pathWithoutLanguage(pathname), nextLanguage));
       }
     },
-    [pathname, routeLanguage, router],
+    [language, pathname, routeLanguage, router],
   );
 
   const value = useMemo<I18nContextValue>(

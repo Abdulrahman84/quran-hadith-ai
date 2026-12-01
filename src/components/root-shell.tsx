@@ -7,6 +7,7 @@ import { AppTabBar } from "@/components/native/app-tab-bar";
 import { NativeAppBridge } from "@/components/native/native-app-bridge";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { WebAnalytics } from "@/components/web-analytics";
 import { getLanguageDirection, type Language } from "@/lib/i18n";
 import { isNativeApp } from "@/lib/native-app";
 import { siteDescriptions, siteName, siteUrl } from "@/lib/site";
@@ -58,7 +59,7 @@ export function RootShell({ language, children }: { language: Language; children
             <SiteHeader />
             {children}
             {isNativeApp ? <AppTabBar /> : <SiteFooter />}
-            {isNativeApp ? <NativeAppBridge /> : null}
+            {isNativeApp ? <NativeAppBridge /> : <WebAnalytics />}
           </I18nProvider>
         </ConvexClientProvider>
       </body>

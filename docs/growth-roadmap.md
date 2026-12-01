@@ -102,7 +102,34 @@ One endorsement from a scholar is worth more than ads.
 
 ## 7. Measure what's working
 
-There is no web analytics on the site yet, so there's no way to tell which channel brings users.
+The website counts visits with Plausible: no cookies, nothing stored on the device, no IP addresses kept, totals only. The privacy page says exactly what it records. The apps send nothing; App Store Connect and Play Console downloads cover them.
 
-- [ ] Add a privacy-friendly tool (Plausible or Umami). Keep it consistent with the "no tracking" promise in the store listings and privacy policy.
+- [x] Add a privacy-friendly tool (Plausible). It is off unless `NEXT_PUBLIC_ANALYTICS_DOMAIN` is set on Render, and never runs in the app build.
+- [ ] Create the Plausible site and set the env var on Render (steps in the PR that added it).
 - [ ] Use UTM links on everything posted.
+
+### Where to see the numbers
+
+- Visits, top pages (`/` vs `/en`), referrers, countries and campaigns: the Plausible dashboard for `sanaddai.com`.
+- Custom events, under Goals (add each as a custom event goal, spelled exactly):
+  - `Search`: props `mode` (`ask` or `check`) and `language` (`ar` or `en`).
+  - `Result`: props `mode` and `outcome` (`answer`, `no_source` or `error`).
+  - `Language Switch`: props `from` and `to`.
+  - `Share`: prop `mode`. Sent once a share button exists (`trackEvent("Share", ...)` in `src/lib/web-analytics.ts`).
+- Answer quality, sources found and response times: the in-app `/dashboard` (Convex). Plausible is for where visitors come from; the dashboard is for how well Sanad answers.
+
+### UTM links
+
+Plausible reads `utm_source`, `utm_medium` and `utm_campaign` from the first page of a visit, so tag every link you post:
+
+```
+https://sanaddai.com/?utm_source=tiktok&utm_medium=video&utm_campaign=fabricated-hadith-1
+https://sanaddai.com/en?utm_source=reddit&utm_medium=post&utm_campaign=show-hn
+```
+
+- `utm_source`: where the link sits: `tiktok`, `instagram`, `youtube`, `x`, `reddit`, `hn`, `whatsapp`, `newsletter`, or a partner's name.
+- `utm_medium`: the kind of placement: `video`, `post`, `bio`, `comment`, `message`, `email`.
+- `utm_campaign`: the piece of content or push, lowercase with hyphens: `ramadan-2027`, `chatbot-comparison-3`.
+- Use the same spelling every time. `TikTok` and `tiktok` count as two sources.
+- In profile bios use `utm_medium=bio`, so you can tell bio clicks from post links.
+- Shorter links: `ref=tiktok` also works and shows up as the source.
