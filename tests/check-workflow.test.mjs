@@ -8,7 +8,7 @@ function readSource(relativePath) {
 }
 
 test("Check is a separate workflow and endpoint from General Search", () => {
-  const page = readSource("src/app/page.tsx");
+  const page = readSource("src/app/(ar)/page.tsx");
   const panel = readSource("src/components/check/check-panel.tsx");
 
   assert.match(page, /workflow === "general"/);

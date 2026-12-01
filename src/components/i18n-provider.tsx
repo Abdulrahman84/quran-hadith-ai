@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, ReactNode, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import {
   defaultLanguage,
@@ -11,11 +12,15 @@ import {
   type Language,
   type TranslationKey,
 } from "@/lib/i18n";
+import { isNativeApp } from "@/lib/native-app";
+import { localizedPath, pathWithoutLanguage } from "@/lib/site";
 
 type I18nContextValue = {
   language: Language;
   setLanguage: (language: Language) => void;
   t: (key: TranslationKey) => string;
+  /** The link for an internal path in the current language (/en/... for English on the web). */
+  localize: (path: string) => string;
 };
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -46,25 +51,47 @@ function subscribeToLanguageChange(onStoreChange: () => void) {
   };
 }
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const language = useSyncExternalStore(subscribeToLanguageChange, getStoredLanguage, () => defaultLanguage);
+// On the web the URL decides the language (English under /en), so each
+// language has its own indexable pages. The app bundle has no language URLs
+// and keeps the choice in localStorage instead.
+export function I18nProvider({ children, routeLanguage }: { children: ReactNode; routeLanguage: Language }) {
+  const storedLanguage = useSyncExternalStore(subscribeToLanguageChange, getStoredLanguage, () => defaultLanguage);
+  const language = isNativeApp ? storedLanguage : routeLanguage;
+  const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     applyDocumentLanguage(language);
   }, [language]);
 
-  function setLanguage(nextLanguage: Language) {
-    window.localStorage.setItem(languageStorageKey, nextLanguage);
-    window.dispatchEvent(new Event(languageChangeEvent));
-  }
+  // Someone who picked English before English had its own URLs still lands
+  // on English pages.
+  useEffect(() => {
+    if (!isNativeApp && routeLanguage === "ar" && window.localStorage.getItem(languageStorageKey) === "en") {
+      router.replace(localizedPath(pathname, "en"));
+    }
+  }, [pathname, routeLanguage, router]);
+
+  const setLanguage = useCallback(
+    (nextLanguage: Language) => {
+      window.localStorage.setItem(languageStorageKey, nextLanguage);
+      window.dispatchEvent(new Event(languageChangeEvent));
+
+      if (!isNativeApp && nextLanguage !== routeLanguage) {
+        router.push(localizedPath(pathWithoutLanguage(pathname), nextLanguage));
+      }
+    },
+    [pathname, routeLanguage, router],
+  );
 
   const value = useMemo<I18nContextValue>(
     () => ({
       language,
       setLanguage,
       t: (key) => dictionaries[language][key],
+      localize: (path) => (isNativeApp ? path : localizedPath(path, language)),
     }),
-    [language],
+    [language, setLanguage],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

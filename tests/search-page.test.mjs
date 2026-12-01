@@ -11,7 +11,7 @@ function readHomePage() {
     .sort()
     .map((name) => path.join(searchDir, name));
 
-  return [path.join(process.cwd(), "src/app/page.tsx"), ...parts]
+  return [path.join(process.cwd(), "src/app/(ar)/page.tsx"), ...parts]
     .map((filename) => fs.readFileSync(filename, "utf8"))
     .join("\n");
 }

@@ -1480,16 +1480,16 @@ html[data-native-app] .info-page {
 }
 
 .home-title {
-  margin-top: 0.85rem;
   color: var(--color-ink);
-  font-size: clamp(2rem, 6vw, 3.1rem);
+  font-size: clamp(1.65rem, 5vw, 2.6rem);
   line-height: 1.3;
   text-wrap: balance;
 }
 
 .home-lede {
+  display: none;
   max-width: 38rem;
-  margin-top: 0.85rem;
+  margin-top: 0.6rem;
   color: var(--color-muted);
   font-size: 1.02rem;
   font-weight: 500;
@@ -1497,28 +1497,44 @@ html[data-native-app] .info-page {
   text-wrap: pretty;
 }
 
+@media (min-width: 640px) {
+  .home-lede {
+    display: block;
+  }
+}
+
+/* Ask / Check switch: a segmented control, so both modes read as equal choices. */
 .workflow-tabs {
   width: 100%;
-  margin-block: 1.75rem 1.1rem;
+  margin-block: 1.1rem 0.75rem;
 }
 
 .workflow-tabs-row {
-  display: flex;
-  gap: 1.75rem;
-  border-bottom: 1px solid var(--color-border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--color-border) 35%, transparent);
 }
 
 .workflow-tab {
-  position: relative;
-  margin-bottom: -1px;
-  padding-block: 0.7rem;
-  border-bottom: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.65rem;
   color: var(--color-muted);
   font-size: 0.95rem;
   font-weight: 700;
+  text-align: center;
+  cursor: pointer;
   transition:
     color 180ms ease,
-    border-color 180ms ease;
+    background-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .workflow-tab:hover {
@@ -1526,7 +1542,10 @@ html[data-native-app] .info-page {
 }
 
 .workflow-tab[data-active="true"] {
-  border-bottom-color: var(--color-green);
+  background: var(--color-surface);
+  box-shadow:
+    0 1px 2px rgb(27 31 29 / 8%),
+    0 4px 12px -6px rgb(27 31 29 / 18%);
   color: var(--color-green);
 }
 

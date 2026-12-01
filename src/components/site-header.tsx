@@ -8,14 +8,15 @@ import { useI18n } from "@/components/i18n-provider";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { SanadLogo } from "@/components/sanad-logo";
 import { isNativeApp } from "@/lib/native-app";
+import { pathWithoutLanguage } from "@/lib/site";
 
 export function SiteHeader() {
-  const { language, setLanguage, t } = useI18n();
+  const { language, localize, setLanguage, t } = useI18n();
   const pathname = usePathname();
   const mobileNavRef = useRef<HTMLDetailsElement>(null);
 
   function isCurrentPage(href: string) {
-    return pathname === href;
+    return pathWithoutLanguage(pathname) === href;
   }
 
   function closeMobileNav() {
@@ -76,7 +77,7 @@ export function SiteHeader() {
   return (
     <header className="site-header fixed inset-x-0 top-0 z-50">
       <div className="site-header-inner mx-auto flex h-20 w-full max-w-[1240px] items-center justify-between gap-3 px-5 sm:px-8">
-        <Link className="group flex min-w-0 items-center" href="/" aria-label="سند — Sanad AI">
+        <Link className="group flex min-w-0 items-center" href={localize("/")} aria-label="سند — Sanad AI">
           <SanadLogo className="transition-transform duration-200 group-hover:-translate-y-0.5" />
         </Link>
 
@@ -84,14 +85,14 @@ export function SiteHeader() {
           <Link
             aria-current={isCurrentPage("/how-it-works") ? "page" : undefined}
             className="nav-link"
-            href="/how-it-works"
+            href={localize("/how-it-works")}
           >
             {t("nav.howItWorks")}
           </Link>
           <Link
             aria-current={isCurrentPage("/source-policy") ? "page" : undefined}
             className="nav-link"
-            href="/source-policy"
+            href={localize("/source-policy")}
           >
             {t("nav.sourcePolicy")}
           </Link>
@@ -109,7 +110,7 @@ export function SiteHeader() {
             <Link
               aria-current={isCurrentPage("/how-it-works") ? "page" : undefined}
               className="nav-link"
-              href="/how-it-works"
+              href={localize("/how-it-works")}
               onClick={closeMobileNav}
             >
               {t("nav.howItWorks")}
@@ -117,7 +118,7 @@ export function SiteHeader() {
             <Link
               aria-current={isCurrentPage("/source-policy") ? "page" : undefined}
               className="nav-link"
-              href="/source-policy"
+              href={localize("/source-policy")}
               onClick={closeMobileNav}
             >
               {t("nav.sourcePolicy")}

@@ -6,6 +6,7 @@ import { useI18n } from "@/components/i18n-provider";
 import { SearchLoading } from "@/components/search-loading";
 import { ApiUnreachableError, fetchApi } from "@/lib/api-url";
 import { isVagueCheckPrompt } from "@/lib/check/input-validation";
+import { isUnreadableCheckText } from "@/lib/check/text-normalization";
 import type { CheckResponse, CheckType } from "@/lib/check/types";
 
 import { CheckSourceCard } from "./check-source-card";
@@ -62,6 +63,11 @@ export function CheckPanel() {
 
     if (checkedText.length < 8) {
       setError(t("check.tooShort"));
+      return;
+    }
+
+    if (isUnreadableCheckText(checkedText)) {
+      setError(t("check.unreadable"));
       return;
     }
 

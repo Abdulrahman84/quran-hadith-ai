@@ -76,7 +76,7 @@ function arabicHadithCollectionName(record: Pick<SourceRecord, "collection" | "d
     return "صحيح مسلم";
   }
 
-  if (collection.includes("abudawud") || collection.includes("abu-dawud") || collection.includes("abu_dawud") || displayName.includes("abu dawud")) {
+  if (/abu[-_\s]?dawud|abi[-_\s]?dawud/.test(collection) || /ab[ui] dawud/.test(displayName)) {
     return "سنن أبي داود";
   }
 

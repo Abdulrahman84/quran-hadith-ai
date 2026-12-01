@@ -104,7 +104,7 @@ test("Mobile export leaves the Node-only API routes and proxy out of the bundle"
 test("The logo, favicon and app icons all come from the vector mark", () => {
   const { markElements, markPalettes, faviconElements } = loadModule("src/lib/brand-mark.ts");
   const logo = readSource("src/components/sanad-logo.tsx");
-  const layout = readSource("src/app/layout.tsx");
+  const layout = readSource("src/lib/site-metadata.ts");
 
   for (const palette of Object.values(markPalettes)) {
     const markup = markElements(palette);

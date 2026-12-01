@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-const appPages = ["src/app/page.tsx", "src/app/how-it-works/page.tsx", "src/app/source-policy/page.tsx"];
+const appPages = ["src/app/(ar)/page.tsx", "src/app/(ar)/how-it-works/page.tsx", "src/app/(ar)/source-policy/page.tsx"];
 
 function readProjectFile(filePath) {
   return fs.readFileSync(path.join(process.cwd(), filePath), "utf8");
@@ -11,7 +11,7 @@ function readProjectFile(filePath) {
 
 test("main and information pages share the same site header", () => {
   assert.ok(fs.existsSync(path.join(process.cwd(), "src/components/site-header.tsx")));
-  const layoutSource = readProjectFile("src/app/layout.tsx");
+  const layoutSource = readProjectFile("src/components/root-shell.tsx");
 
   assert.match(layoutSource, /import \{ SiteHeader \} from "@\/components\/site-header";/);
   assert.match(layoutSource, /<SiteHeader \/>/);
@@ -25,7 +25,7 @@ test("main and information pages share the same site header", () => {
 test("source policy stays visible in the shared mobile header", () => {
   const headerSource = readProjectFile("src/components/site-header.tsx");
 
-  assert.match(headerSource, /href="\/source-policy"/);
+  assert.match(headerSource, /href=\{localize\("\/source-policy"\)\}/);
   assert.doesNotMatch(headerSource, /nav-link-mobile-hidden/);
 });
 
@@ -52,7 +52,7 @@ test("information pages have copy for the retrieval pipeline and the data source
 });
 
 test("How it works names its steps with the same words as the search loader", () => {
-  const howSource = readProjectFile("src/app/how-it-works/page.tsx");
+  const howSource = readProjectFile("src/app/(ar)/how-it-works/page.tsx");
   const loadingSource = readProjectFile("src/components/search-loading.tsx");
 
   for (const key of ["loading.step.understand", "loading.step.retrieve", "loading.step.draft", "loading.step.check"]) {
@@ -62,7 +62,7 @@ test("How it works names its steps with the same words as the search loader", ()
 });
 
 test("data source counts match the hadith import report total", () => {
-  const policySource = readProjectFile("src/app/source-policy/page.tsx");
+  const policySource = readProjectFile("src/app/(ar)/source-policy/page.tsx");
   const counts = [...policySource.matchAll(/^\s+[a-z_]+: \{ count: (\d+)/gm)].map((match) => Number(match[1]));
 
   assert.equal(counts.length, 6);
@@ -70,7 +70,7 @@ test("data source counts match the hadith import report total", () => {
 });
 
 test("data sources page lists the books as semantic lists and has no privacy section", () => {
-  const policySource = readProjectFile("src/app/source-policy/page.tsx");
+  const policySource = readProjectFile("src/app/(ar)/source-policy/page.tsx");
   const shelfSource = readProjectFile("src/components/info/source-books.tsx");
   const dictionarySource = readProjectFile("src/lib/i18n.ts");
 

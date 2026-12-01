@@ -1,13 +1,16 @@
-import type { Metadata, Viewport } from "next";
 import { Geist_Mono, IBM_Plex_Sans_Arabic, Readex_Pro } from "next/font/google";
+import type { ReactNode } from "react";
+
 import { ConvexClientProvider } from "@/components/convex-client-provider";
 import { I18nProvider } from "@/components/i18n-provider";
 import { AppTabBar } from "@/components/native/app-tab-bar";
 import { NativeAppBridge } from "@/components/native/native-app-bridge";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getLanguageDirection, type Language } from "@/lib/i18n";
 import { isNativeApp } from "@/lib/native-app";
-import "./globals.css";
+import { siteDescriptions, siteName, siteUrl } from "@/lib/site";
+import "@/app/globals.css";
 
 const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-geist-sans",
@@ -28,43 +31,30 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "سند | Sanad AI",
-  description: "A citation-first Quran, tafsir, and Sunnah assistant.",
-  verification: {
-    google: "P4KIgp2oN1afFuRDLRHg20NkD-cAUvc-WTVaow1cbuk",
-  },
-  icons: {
-    icon: [{ url: "/brand/sanad-favicon.svg?v=seal", type: "image/svg+xml" }],
-    apple: "/brand/sanad-app-icon.png?v=seal",
-  },
-};
+/** The html shell shared by the Arabic and English root layouts. */
+export function RootShell({ language, children }: { language: Language; children: ReactNode }) {
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: siteName,
+    alternateName: "سند",
+    url: siteUrl,
+    description: siteDescriptions[language],
+    inLanguage: language,
+  };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  // Lets the mobile app webviews draw under the notch and home indicator;
-  // globals.css pads the header and page with the safe-area insets.
-  viewportFit: "cover",
-  themeColor: "#f6f1e7",
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
   return (
     <html
-      dir="rtl"
-      lang="ar"
+      dir={getLanguageDirection(language)}
+      lang={language}
       data-native-app={isNativeApp ? "" : undefined}
       className={`${ibmPlexSansArabic.variable} ${readexPro.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         <ConvexClientProvider>
-          <I18nProvider>
+          <I18nProvider routeLanguage={language}>
             <SiteHeader />
             {children}
             {isNativeApp ? <AppTabBar /> : <SiteFooter />}
