@@ -1688,3 +1688,357 @@ html[dir="rtl"] .suggestion-row:hover .suggestion-arrow {
   border-top: 1px solid var(--color-border);
   padding-top: 1rem;
 }
+
+/* Public Quran and hadith pages (/quran, /hadith). */
+.source-crumb {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--color-green);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.source-crumb:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.surah-grid,
+.collection-list {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 640px) {
+  .surah-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.surah-card,
+.collection-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 3.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+  padding: 0.75rem 1rem;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.surah-card:hover,
+.collection-card:hover {
+  border-color: var(--color-green-soft);
+  background: var(--color-primary-soft);
+}
+
+.surah-number {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--color-gold-soft);
+  color: var(--color-green);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.surah-card-body,
+.collection-card {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.surah-card-name,
+.collection-card-name {
+  color: var(--color-ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.surah-card-meta,
+.collection-card-meta {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.ayah-list {
+  margin-top: 2rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.ayah-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+  padding-block: 1rem;
+}
+
+.ayah-number {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  margin-top: 0.3rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+  color: var(--color-green);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.ayah-number:hover {
+  background: var(--color-primary-soft);
+}
+
+.ayah-row-body {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ayah-text {
+  color: var(--color-ink);
+  font-size: 1.35rem;
+  line-height: 2.2;
+}
+
+.ayah-meaning {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.ayah-feature {
+  margin-top: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+}
+
+.ayah-feature p {
+  color: var(--color-ink);
+  font-size: clamp(1.5rem, 4.5vw, 1.9rem);
+  line-height: 2.2;
+  text-wrap: pretty;
+}
+
+.ayah-feature footer {
+  margin-top: 0.75rem;
+  color: var(--color-gold);
+  font-weight: 700;
+}
+
+.source-body-text {
+  margin-top: 0.85rem;
+  color: var(--color-ink);
+  font-size: 1.02rem;
+  line-height: 2;
+  white-space: pre-line;
+}
+
+.source-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+.source-pager-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  padding: 0.5rem 1rem;
+  color: var(--color-green);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.source-pager-link[data-direction="next"] {
+  margin-inline-start: auto;
+}
+
+.source-pager-link:hover {
+  border-color: var(--color-green-soft);
+}
+
+/* Arrows point the way the page reads. */
+[dir="rtl"] .source-pager-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.source-ask {
+  margin-top: 3rem;
+  border-radius: 1rem;
+  background: var(--color-green);
+  padding: 1.5rem 1.25rem;
+  color: #fffcf5;
+}
+
+.source-ask-title {
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+
+.source-ask-text {
+  margin-top: 0.5rem;
+  color: color-mix(in srgb, #fffcf5 85%, transparent);
+  line-height: 1.85;
+}
+
+.source-ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+
+.source-ask-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  background: var(--color-gold-on-dark);
+  padding: 0.5rem 1.25rem;
+  color: var(--color-ink);
+  font-weight: 800;
+}
+
+.source-ask-link {
+  color: #fffcf5;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.source-range-title {
+  margin-top: 2rem;
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.hadith-number-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+}
+
+.hadith-number-link {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-green);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.hadith-number-link:hover {
+  border-color: var(--color-green-soft);
+  background: var(--color-primary-soft);
+}
+
+.source-note {
+  margin-top: 1.5rem;
+  border-inline-start: 3px solid var(--color-gold);
+  padding-inline-start: 0.85rem;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+
+.hadith-entry {
+  margin-top: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  padding: 1.25rem;
+}
+
+.hadith-chapter {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.hadith-text-block + .hadith-text-block,
+.hadith-chapter + .hadith-text-block {
+  margin-top: 1.25rem;
+}
+
+.hadith-text-label {
+  color: var(--color-gold);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.hadith-arabic {
+  margin-top: 0.5rem;
+  color: var(--color-ink);
+  font-size: 1.2rem;
+  line-height: 2.15;
+}
+
+.hadith-english {
+  margin-top: 0.5rem;
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 1.85;
+}
+
+.hadith-facts {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.hadith-facts dt {
+  color: var(--color-muted);
+  font-weight: 700;
+}
+
+.hadith-facts dd {
+  margin-top: 0.15rem;
+  color: var(--color-green-soft);
+  font-weight: 600;
+}
+
+.hadith-grade {
+  display: block;
+}
+
+.hadith-arabic,
+.hadith-english,
+.ayah-text,
+.ayah-meaning,
+.source-body-text {
+  text-align: start;
+}

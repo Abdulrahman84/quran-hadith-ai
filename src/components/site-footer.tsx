@@ -19,6 +19,12 @@ export function SiteFooter() {
           <p className="text-xs font-semibold text-[var(--color-muted)]">{t("footer.sources")}</p>
         </div>
         <nav aria-label={t("nav.menu")} className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+          <Link className="footer-link" href={localize("/quran")}>
+            {t("nav.quran")}
+          </Link>
+          <Link className="footer-link" href={localize("/hadith")}>
+            {t("nav.hadith")}
+          </Link>
           <Link className="footer-link" href={localize("/how-it-works")}>
             {t("nav.howItWorks")}
           </Link>
