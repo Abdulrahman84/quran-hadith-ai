@@ -69,4 +69,11 @@ export type RetrievalResponse = {
   quotationMatch?: QuotationMatch;
   warnings: RetrievalWarning[];
   provenanceNotes: string[];
+  /** Set when the answer can be shared: the language it was asked in and the server's signature over it. */
+  share?: ShareableAnswer;
+};
+
+export type ShareableAnswer = {
+  language: RetrievalLanguage;
+  token: string;
 };

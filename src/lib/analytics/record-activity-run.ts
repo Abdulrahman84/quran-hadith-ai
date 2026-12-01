@@ -15,7 +15,7 @@ export type ActivityRunPayload = {
   durationMs: number;
 };
 
-function getAnalyticsSiteUrl() {
+export function getAnalyticsSiteUrl() {
   const explicitSiteUrl = process.env.NEXT_PUBLIC_CONVEX_SITE_URL;
   if (explicitSiteUrl) return new URL(explicitSiteUrl).origin;
 

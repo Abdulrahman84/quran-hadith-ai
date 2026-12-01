@@ -1,7 +1,9 @@
 import type { Language, TranslationKey } from "@/lib/i18n";
 import type { RetrievalResponse } from "@/lib/retrieval/types";
 
+import { AnswerBlock } from "./answer-block";
 import { getAnswerStatusKey, getWarningKey, warningToneClass } from "./search-display";
+import { ShareAnswerButton } from "./share-answer-button";
 import { SourceResults, type ResultSourceFilter } from "./source-results";
 
 type SearchResultProps = {
@@ -43,29 +45,17 @@ export function SearchResult({
         </p>
       ) : null}
       {retrieval?.answer?.status === "ready" && retrieval.answer.text ? (
-        <div className="answer-block">
-          <p className="home-section-label">
-            {t("result.answerTitle")}
-          </p>
-          <p
-            className="answer-text whitespace-pre-wrap"
-            dir={language === "ar" ? "rtl" : "ltr"}
-          >
-            {retrieval.answer.text}
-          </p>
-          {retrieval.answer.citations.length ? (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {retrieval.answer.citations.map((citation) => (
-                <span
-                  className="source-detail-badge"
-                  key={citation}
-                >
-                  {citation}
-                </span>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        <AnswerBlock
+          actions={
+            retrieval.share ? (
+              <ShareAnswerButton key={retrieval.share.token} retrieval={retrieval} share={retrieval.share} t={t} />
+            ) : null
+          }
+          citations={retrieval.answer.citations}
+          dir={language === "ar" ? "rtl" : "ltr"}
+          text={retrieval.answer.text}
+          title={t("result.answerTitle")}
+        />
       ) : (
         <p
           className={`mt-3 rounded-lg border p-3 text-sm font-semibold leading-7 ${

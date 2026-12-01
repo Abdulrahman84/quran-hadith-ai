@@ -12,8 +12,10 @@ import type * as analytics from "../analytics.js";
 import type * as auth from "../auth.js";
 import type * as http from "../http.js";
 import type * as lib_admin from "../lib/admin.js";
+import type * as lib_sharedAnswerValidators from "../lib/sharedAnswerValidators.js";
 import type * as questionRuns from "../questionRuns.js";
 import type * as runStats from "../runStats.js";
+import type * as sharedAnswers from "../sharedAnswers.js";
 
 import type {
   ApiFromModules,
@@ -26,8 +28,10 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   http: typeof http;
   "lib/admin": typeof lib_admin;
+  "lib/sharedAnswerValidators": typeof lib_sharedAnswerValidators;
   questionRuns: typeof questionRuns;
   runStats: typeof runStats;
+  sharedAnswers: typeof sharedAnswers;
 }>;
 
 /**

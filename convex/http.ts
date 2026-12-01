@@ -119,8 +119,46 @@ const recordAnalytics = httpAction(async (ctx, request) => {
   return new Response(null, { status: 202 });
 });
 
+// The web server validates and signs a snapshot before sending it here, and
+// the mutation's argument validators check its shape again.
+const createSharedAnswer = httpAction(async (ctx, request) => {
+  const expectedSecret = process.env.DASHBOARD_INGEST_SECRET;
+  const authorization = request.headers.get("authorization");
+
+  if (!expectedSecret || authorization !== `Bearer ${expectedSecret}`) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return new Response("Invalid JSON", { status: 400 });
+  }
+
+  if (!body || typeof body !== "object") return new Response("Invalid payload", { status: 400 });
+  const { shareId, contentHash, question, language, answerText, citations, records } = body as Record<string, never>;
+
+  try {
+    const savedShareId = await ctx.runMutation(internal.sharedAnswers.create, {
+      shareId,
+      contentHash,
+      question,
+      language,
+      answerText,
+      citations,
+      records,
+    });
+    return Response.json({ shareId: savedShareId }, { status: 201 });
+  } catch (error) {
+    console.error("[shared-answers] Saving a shared answer failed.", error);
+    return new Response("Invalid payload", { status: 400 });
+  }
+});
+
 const http = httpRouter();
 auth.addHttpRoutes(http);
 http.route({ path: "/analytics/record", method: "POST", handler: recordAnalytics });
+http.route({ path: "/shared-answers/create", method: "POST", handler: createSharedAnswer });
 
 export default http;
