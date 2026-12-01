@@ -16,6 +16,7 @@ import {
   type SearchProgressPhase,
   type SearchSourceRoute,
 } from "@/lib/search-stream";
+import { searchOutcome, trackEvent } from "@/lib/web-analytics";
 
 import { DRAFT_REVEAL_MAX_WAIT_MS, DRAFT_REVEAL_TICK_MS, nextRevealLength } from "./draft-reveal";
 import { getWarningKey } from "./search-display";
@@ -160,6 +161,7 @@ export function useSearchStream({ language, t }: UseSearchStreamOptions) {
     setSearchProgressDetail({});
     setSearchSelection({ hadithCollection: selectedHadithCollection, tafsirSource: selectedTafsirSource });
     setIsRetrieving(true);
+    trackEvent("Search", { mode: "ask", language });
     requestAbortRef.current?.abort();
     const requestController = new AbortController();
     requestAbortRef.current = requestController;
@@ -237,10 +239,13 @@ export function useSearchStream({ language, t }: UseSearchStreamOptions) {
 
       setSearchProgress(100);
       setRetrieval(payload);
+      trackEvent("Result", { mode: "ask", outcome: searchOutcome(payload) });
     } catch (error) {
       if (requestController.signal.aborted) {
         return;
       }
+
+      trackEvent("Result", { mode: "ask", outcome: "error" });
 
       if (error instanceof ApiUnreachableError) {
         setRequestError(t("error.offline"));

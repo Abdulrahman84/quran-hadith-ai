@@ -10,6 +10,7 @@ const sections: TextSection[] = [
   { id: "privacy-stored", title: "privacy.stored.title", paragraphs: ["privacy.stored.text"] },
   { id: "privacy-network", title: "privacy.network.title", paragraphs: ["privacy.network.text"] },
   { id: "privacy-device", title: "privacy.device.title", paragraphs: ["privacy.device.text"] },
+  { id: "privacy-visits", title: "privacy.visits.title", paragraphs: ["privacy.visits.text"] },
   { id: "privacy-delete", title: "privacy.delete.title", paragraphs: ["privacy.delete.text"] },
   { id: "privacy-children", title: "privacy.children.title", paragraphs: ["privacy.children.text"] },
   { id: "privacy-changes", title: "privacy.changes.title", paragraphs: ["privacy.changes.text"] },

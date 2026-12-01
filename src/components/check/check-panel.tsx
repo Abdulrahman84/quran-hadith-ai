@@ -8,6 +8,7 @@ import { ApiUnreachableError, fetchApi } from "@/lib/api-url";
 import { isVagueCheckPrompt } from "@/lib/check/input-validation";
 import { isUnreadableCheckText } from "@/lib/check/text-normalization";
 import type { CheckResponse, CheckType } from "@/lib/check/types";
+import { checkOutcome, trackEvent } from "@/lib/web-analytics";
 
 import { CheckSourceCard } from "./check-source-card";
 
@@ -81,6 +82,7 @@ export function CheckPanel() {
     abortRef.current = controller;
     setSubmittedText(checkedText);
     setIsLoading(true);
+    trackEvent("Search", { mode: "check", language });
     setResult(null);
     setError("");
 
@@ -102,8 +104,10 @@ export function CheckPanel() {
       }
 
       setResult(payload);
+      trackEvent("Result", { mode: "check", outcome: checkOutcome(payload) });
     } catch (caught) {
       if (!controller.signal.aborted) {
+        trackEvent("Result", { mode: "check", outcome: "error" });
         if (caught instanceof ApiUnreachableError) {
           setError(t("error.offline"));
         } else {
