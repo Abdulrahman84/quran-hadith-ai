@@ -14,6 +14,7 @@ import {
   type RateLimitDecision,
 } from "@/lib/server/rate-limit";
 import { responseCacheKey, sharedResponseCache } from "@/lib/server/response-cache";
+import { shareableAnswer } from "@/lib/share/signing";
 import {
   isTafsirSourceSelection,
   type TafsirSourceSelection,
@@ -157,7 +158,7 @@ async function executeSearch(
     draftOptions,
   );
 
-  const result = {
+  const answeredResponse = {
     ...response,
     answer,
     quotationMatch,
@@ -166,6 +167,8 @@ async function executeSearch(
       `Timing: routing and retrieval ${retrievalMs} ms, answer ${Date.now() - answerStartedAt} ms.`,
     ],
   } satisfies RetrievalResponse;
+  const share = shareableAnswer(answeredResponse, language);
+  const result: RetrievalResponse = share ? { ...answeredResponse, share } : answeredResponse;
 
   if (isCacheableSearchResponse(result)) {
     searchCache.set(searchCacheKey(input), withoutDraftWarnings(result));

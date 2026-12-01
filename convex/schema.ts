@@ -2,6 +2,8 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { authTables } from "@convex-dev/auth/server";
 
+import { sharedAnswerSnapshotFields } from "./lib/sharedAnswerValidators";
+
 const runStatus = v.union(
   v.literal("completed"),
   v.literal("needs_review"),
@@ -48,4 +50,14 @@ export default defineSchema({
       searchField: "question",
       filterFields: ["isDemo", "status"],
     }),
+  // Answers people chose to share, as shown when they tapped Share. Holds no
+  // data about the person sharing (no account, IP or device id).
+  sharedAnswers: defineTable({
+    shareId: v.string(),
+    contentHash: v.string(),
+    ...sharedAnswerSnapshotFields,
+    createdAt: v.number(),
+  })
+    .index("by_share_id", ["shareId"])
+    .index("by_content_hash", ["contentHash"]),
 });

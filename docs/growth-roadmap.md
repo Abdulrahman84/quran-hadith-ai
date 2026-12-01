@@ -37,7 +37,7 @@ Done:
 Next:
 - [ ] Submit `https://sanaddai.com/sitemap.xml` in Google Search Console after deploying.
 - [ ] Public pages people can land on from search, for example `/topics/patience`, `/surah/2/255`, `/hadith/bukhari/1`. Each shows the real text and its citation, with its own title, description and preview image.
-- [ ] Shareable answers: a link that opens a read-only answer page, so every share brings in new visitors.
+- [x] Shareable answers: a link that opens a read-only answer page, so every share brings in new visitors.
 
 ## 3. App Store and Play listings
 

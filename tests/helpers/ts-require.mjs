@@ -43,9 +43,13 @@ function loadTsModule(filename) {
 
   moduleCache.set(filename, loaded);
   vm.runInNewContext(transpiled, {
+    Buffer,
+    crypto: globalThis.crypto,
     exports: loaded.exports,
     module: loaded,
+    process,
     require: createTsRequire(filename),
+    TextEncoder,
   }, { filename });
 
   return loaded.exports;
