@@ -2,7 +2,8 @@ export type RetrievalStatus = "ok" | "empty" | "error";
 
 export type RetrievalLanguage = "arabic" | "english";
 
-export type SourceKind = "quran" | "tafsir" | "hadith";
+/** "grading": a classical scholar's verdict on a saying circulated as hadith (see grading-references.ts). */
+export type SourceKind = "quran" | "tafsir" | "hadith" | "grading";
 
 export type SourceMode = "quran-tafsir-hadith" | "quran-tafsir-only" | "hadith-only";
 

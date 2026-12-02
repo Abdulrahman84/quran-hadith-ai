@@ -176,6 +176,10 @@ export function formatSourceRecordTitle(
   record: Pick<SourceRecord, "collection" | "sourceKind" | "displayName" | "reference" | "surahName" | "tafsirSource">,
   language: Language,
 ) {
+  if (record.sourceKind === "grading") {
+    return `${record.displayName} ${record.reference}`.trim();
+  }
+
   if (language !== "ar") {
     return record.sourceKind === "hadith" ? `${record.displayName} ${record.reference}`.trim() : record.displayName;
   }
