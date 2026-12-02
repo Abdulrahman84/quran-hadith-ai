@@ -15,12 +15,9 @@ import {
   type HadithCollection,
 } from "@/lib/sources/hadith";
 import { localizedPath } from "@/lib/site";
+import { hadithPaths } from "@/lib/sources/source-paths";
 
-export const hadithPaths = {
-  index: "/hadith",
-  collection: (slug: string, page = 1) => (page > 1 ? `/hadith/${slug}?page=${page}` : `/hadith/${slug}`),
-  hadith: (slug: string, number: string) => `/hadith/${slug}/${number}`,
-};
+export { hadithPaths };
 
 /** Numbers listed per collection page. */
 export const hadithPageSize = 300;

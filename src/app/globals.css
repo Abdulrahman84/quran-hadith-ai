@@ -2042,3 +2042,15 @@ html[dir="rtl"] .suggestion-row:hover .suggestion-arrow {
 .source-body-text {
   text-align: start;
 }
+
+/* Link from a cited record to its Quran or hadith page */
+.source-page-link {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--color-green);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-underline-offset: 0.3em;
+}

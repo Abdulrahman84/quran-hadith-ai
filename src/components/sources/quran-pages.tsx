@@ -7,12 +7,9 @@ import { AskSanad, SourceCrumb, SourcePager, sourcePageMetadata } from "@/compon
 import type { Language } from "@/lib/i18n";
 import { getAyah, getSurah, listAyahs, listMukhtasarEnglish, listSurahs, surahCount } from "@/lib/sources/quran";
 import { localizedPath } from "@/lib/site";
+import { quranPaths } from "@/lib/sources/source-paths";
 
-export const quranPaths = {
-  index: "/quran",
-  surah: (surah: number) => `/quran/${surah}`,
-  ayah: (surah: number, ayah: number) => `/quran/${surah}/${ayah}`,
-};
+export { quranPaths };
 
 /** Accepts only plain positive integers ("2", not "02" or "2.0"), so each page has one URL. */
 export function parsePositiveInteger(value: string) {
