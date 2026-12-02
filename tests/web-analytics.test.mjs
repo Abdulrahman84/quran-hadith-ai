@@ -9,95 +9,123 @@ function readSource(relativePath) {
   return fs.readFileSync(path.join(process.cwd(), relativePath), "utf8");
 }
 
-// Loads src/lib/web-analytics.ts with the given build env. `importTracker` stands in for
-// the dynamic import of the Plausible package, so a test can see whether it was loaded.
-function loadWebAnalytics(env, importTracker) {
+// Loads src/lib/web-analytics.ts with the given build env in a fake browser that records
+// every request the tracker sends.
+function loadWebAnalytics(env, { referrer = "", search = "" } = {}) {
   const filename = path.join(process.cwd(), "src/lib/web-analytics.ts");
   const transpiled = ts
     .transpileModule(readSource("src/lib/web-analytics.ts"), {
       compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
       fileName: filename,
     })
-    .outputText.replace(/^export /gm, "")
-    .replace('await import("@plausible-analytics/tracker")', "await importTracker()");
-  const sandbox = { process: { env }, window: {}, importTracker, exports: {} };
+    .outputText.replace(/^import .*$/gm, "")
+    .replace(/^export /gm, "");
+  const sent = [];
+  const listeners = {};
+  const location = { hostname: "sanaddai.com", pathname: "/", search };
+  const history = {
+    pushState(_state, _title, url) {
+      [location.pathname, location.search = ""] = url.split(/(?=\?)/);
+    },
+    replaceState() {},
+  };
+  const window = {
+    location,
+    history,
+    navigator: { language: "ar" },
+    screen: { width: 390, height: 844 },
+    addEventListener: (type, listener) => (listeners[type] = listener),
+  };
+  const fetch = async (url, init) => {
+    sent.push({ url, init, body: JSON.parse(init.body) });
+    return {};
+  };
+  const sandbox = { process: { env }, window, document: { referrer }, fetch, URL, exports: {} };
   vm.runInNewContext(
-    `${transpiled}\nexports.api = { analyticsDomain, startWebAnalytics, trackEvent, searchOutcome, checkOutcome, resolveAnalyticsHost };`,
+    `${transpiled}\nexports.api = { analyticsWebsiteId, startWebAnalytics, trackEvent, searchOutcome, checkOutcome };`,
     sandbox,
     { filename },
   );
-  return sandbox.exports.api;
+  return { ...sandbox.exports.api, sent, history, listeners };
 }
 
-function fakeTracker() {
-  const calls = { init: [], track: [] };
-  return {
-    calls,
-    importTracker: async () => ({
-      init: (config) => calls.init.push(config),
-      track: (name, options) => calls.track.push([name, options]),
-    }),
-  };
-}
+const websiteId = "4f1c2b9e-0000-4000-8000-000000000000";
 
-test("analytics stays off and loads nothing when the domain env var is unset", async () => {
-  for (const env of [{}, { NEXT_PUBLIC_ANALYTICS_DOMAIN: "  " }]) {
-    let imported = false;
-    const analytics = loadWebAnalytics(env, async () => {
-      imported = true;
-      return {};
-    });
+test("analytics stays off and sends nothing when the website ID is unset", () => {
+  for (const env of [{}, { NEXT_PUBLIC_ANALYTICS_WEBSITE_ID: "  " }]) {
+    const analytics = loadWebAnalytics(env);
 
-    assert.equal(analytics.analyticsDomain, null);
-    await analytics.startWebAnalytics();
+    assert.equal(analytics.analyticsWebsiteId, null);
+    analytics.startWebAnalytics();
     analytics.trackEvent("Search", { mode: "ask", language: "ar" });
-    assert.equal(imported, false);
+    assert.equal(analytics.sent.length, 0);
   }
 });
 
-test("analytics stays off in the native app build even with the domain set", async () => {
-  let imported = false;
-  const analytics = loadWebAnalytics({ NEXT_PUBLIC_ANALYTICS_DOMAIN: "sanaddai.com", NEXT_PUBLIC_NATIVE_APP: "1" }, async () => {
-    imported = true;
-    return {};
-  });
+test("analytics stays off in the native app build even with the website ID set", () => {
+  const analytics = loadWebAnalytics({ NEXT_PUBLIC_ANALYTICS_WEBSITE_ID: websiteId, NEXT_PUBLIC_NATIVE_APP: "1" });
 
-  assert.equal(analytics.analyticsDomain, null);
-  await analytics.startWebAnalytics();
-  assert.equal(imported, false);
+  assert.equal(analytics.analyticsWebsiteId, null);
+  analytics.startWebAnalytics();
+  assert.equal(analytics.sent.length, 0);
 });
 
-test("the web build starts Plausible once, through the first-party event route", async () => {
-  const { calls, importTracker } = fakeTracker();
-  const analytics = loadWebAnalytics({ NEXT_PUBLIC_ANALYTICS_DOMAIN: " sanaddai.com " }, importTracker);
+test("the web build sends one page view per address straight to Umami", () => {
+  const analytics = loadWebAnalytics(
+    { NEXT_PUBLIC_ANALYTICS_WEBSITE_ID: ` ${websiteId} ` },
+    { referrer: "https://www.tiktok.com/", search: "?utm_source=tiktok" },
+  );
 
-  await analytics.startWebAnalytics();
-  await analytics.startWebAnalytics();
+  analytics.startWebAnalytics();
+  analytics.startWebAnalytics();
+  analytics.history.replaceState({}, "", "/?utm_source=tiktok");
+  analytics.history.pushState({}, "", "/en/quran");
+
+  assert.equal(analytics.sent.length, 2);
+  assert.ok(analytics.sent.every(({ url, init }) => url === "https://gateway.umami.is/api/send" && init.credentials === "omit"));
+
+  const [first, second] = analytics.sent.map(({ body }) => body);
+
+  assert.equal(first.type, "event");
+  assert.equal(first.payload.website, websiteId);
+  assert.equal(first.payload.url, "/?utm_source=tiktok");
+  assert.equal(first.payload.referrer, "https://www.tiktok.com/");
+  assert.equal(first.payload.name, undefined);
+  assert.equal(first.payload.title, undefined, "a shared answer's title is the question, so titles are never sent");
+  assert.equal(second.payload.url, "/en/quran");
+  assert.equal(second.payload.referrer, "");
+});
+
+test("links within the site are not counted as referrers", () => {
+  const analytics = loadWebAnalytics({ NEXT_PUBLIC_ANALYTICS_WEBSITE_ID: websiteId }, { referrer: "https://sanaddai.com/en" });
+
+  analytics.startWebAnalytics();
+  assert.equal(analytics.sent[0].body.payload.referrer, "");
+});
+
+test("custom events carry only their fixed labels", () => {
+  const analytics = loadWebAnalytics({ NEXT_PUBLIC_ANALYTICS_WEBSITE_ID: websiteId });
+
+  analytics.trackEvent("Result", { mode: "check", outcome: "no_source" });
+  assert.equal(analytics.sent.length, 0, "nothing is sent before the tracker starts");
+
+  analytics.startWebAnalytics();
   analytics.trackEvent("Result", { mode: "check", outcome: "no_source" });
 
-  assert.equal(calls.init.length, 1);
-  assert.equal(calls.init[0].domain, "sanaddai.com");
-  assert.equal(calls.init[0].endpoint, "/stats/event");
-  assert.notEqual(calls.init[0].autoCapturePageviews, false);
-  assert.deepEqual(JSON.parse(JSON.stringify(calls.track)), [["Result", { props: { mode: "check", outcome: "no_source" } }]]);
-  assert.ok(fs.existsSync(path.join(process.cwd(), "src/app/stats/event/route.ts")));
+  const { payload } = analytics.sent.at(-1).body;
+
+  assert.equal(payload.name, "Result");
+  assert.deepEqual(JSON.parse(JSON.stringify(payload.data)), { mode: "check", outcome: "no_source" });
 });
 
 test("result outcomes map to answer or no_source without any question text", () => {
-  const { searchOutcome, checkOutcome } = loadWebAnalytics({}, async () => ({}));
+  const { searchOutcome, checkOutcome } = loadWebAnalytics({});
 
   assert.equal(searchOutcome({ status: "ok", records: [{}], answer: { status: "ready" } }), "answer");
   assert.equal(searchOutcome({ status: "empty", records: [] }), "no_source");
   assert.equal(searchOutcome({ status: "ok", records: [{}], answer: { status: "insufficient_sources" } }), "no_source");
   assert.equal(checkOutcome({ outcome: "exact", records: [{}] }), "answer");
   assert.equal(checkOutcome({ outcome: "not_found", records: [] }), "no_source");
-});
-
-test("the self-hosted Plausible host is normalised and defaults to plausible.io", () => {
-  const { resolveAnalyticsHost } = loadWebAnalytics({}, async () => ({}));
-
-  assert.equal(resolveAnalyticsHost(undefined), "https://plausible.io");
-  assert.equal(resolveAnalyticsHost("https://stats.example.com/"), "https://stats.example.com");
 });
 
 test("the shared shell mounts web analytics only outside the native app", () => {
@@ -107,7 +135,12 @@ test("the shared shell mounts web analytics only outside the native app", () => 
 });
 
 test("custom events never carry the typed question or checked text", () => {
-  for (const file of ["src/components/search/use-search-stream.ts", "src/components/check/check-panel.tsx", "src/components/i18n-provider.tsx"]) {
+  for (const file of [
+    "src/components/search/use-search-stream.ts",
+    "src/components/check/check-panel.tsx",
+    "src/components/i18n-provider.tsx",
+    "src/components/search/share-answer-button.tsx",
+  ]) {
     for (const [, props] of readSource(file).matchAll(/trackEvent\("[^"]+", (\{[^}]*\})/g)) {
       assert.doesNotMatch(props, /trimmed|question|checkedText|text\b/, `${file}: ${props}`);
     }
@@ -121,4 +154,10 @@ test("the privacy page describes the visit counter in both languages", () => {
   for (const key of ["privacy.visits.title", "privacy.visits.text"]) {
     assert.equal(dictionary.match(new RegExp(`"${key.replaceAll(".", "\\.")}"`, "g"))?.length, 2, key);
   }
+});
+
+test("the visit counter has no relay route and no Plausible package", () => {
+  assert.ok(!fs.existsSync(path.join(process.cwd(), "src/app/stats/event/route.ts")));
+  assert.doesNotMatch(readSource("package.json"), /plausible/);
+  assert.match(readSource("Dockerfile"), /ARG NEXT_PUBLIC_ANALYTICS_WEBSITE_ID/);
 });

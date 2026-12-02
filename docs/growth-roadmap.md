@@ -102,25 +102,26 @@ One endorsement from a scholar is worth more than ads.
 
 ## 7. Measure what's working
 
-The website counts visits with Plausible: no cookies, nothing stored on the device, no IP addresses kept, totals only. The privacy page says exactly what it records. The apps send nothing; App Store Connect and Play Console downloads cover them.
+The website counts visits with Umami Cloud (free Hobby plan): no cookies, nothing stored on the device, no IP addresses kept, totals only. The privacy page says exactly what it records. The apps send nothing; App Store Connect and Play Console downloads cover them.
 
-- [x] Add a privacy-friendly tool (Plausible). It is off unless `NEXT_PUBLIC_ANALYTICS_DOMAIN` is set on Render, and never runs in the app build.
-- [ ] Create the Plausible site and set the env var on Render (steps in the PR that added it).
+- [x] Add a privacy-friendly tool (Umami). It is off unless `NEXT_PUBLIC_ANALYTICS_WEBSITE_ID` is set when the site is built, and never runs in the app build.
+- [ ] Create the Umami website for `sanaddai.com` and put its website ID in `render.yaml` and on Render.
+- Events go from the browser straight to `gateway.umami.is`. Don't route them through this site: Umami reads the visitor IP from Cloudflare's header, so a relay would make every visit look like the Render server.
 - [ ] Use UTM links on everything posted.
 
 ### Where to see the numbers
 
-- Visits, top pages (`/` vs `/en`), referrers, countries and campaigns: the Plausible dashboard for `sanaddai.com`.
-- Custom events, under Goals (add each as a custom event goal, spelled exactly):
+- Visits, top pages (`/` vs `/en`), referrers, countries and campaigns: the Umami dashboard for `sanaddai.com`.
+- Custom events, under Events (Umami lists them by name, nothing to set up first):
   - `Search`: props `mode` (`ask` or `check`) and `language` (`ar` or `en`).
   - `Result`: props `mode` and `outcome` (`answer`, `no_source` or `error`).
   - `Language Switch`: props `from` and `to`.
-  - `Share`: prop `mode`. Sent once a share button exists (`trackEvent("Share", ...)` in `src/lib/web-analytics.ts`).
-- Answer quality, sources found and response times: the in-app `/dashboard` (Convex). Plausible is for where visitors come from; the dashboard is for how well Sanad answers.
+  - `Share`: prop `mode`. Sent when someone creates a share link for an answer.
+- Answer quality, sources found and response times: the in-app `/dashboard` (Convex). Umami is for where visitors come from; the dashboard is for how well Sanad answers.
 
 ### UTM links
 
-Plausible reads `utm_source`, `utm_medium` and `utm_campaign` from the first page of a visit, so tag every link you post:
+Umami reads `utm_source`, `utm_medium` and `utm_campaign` from the page address, so tag every link you post:
 
 ```
 https://sanaddai.com/?utm_source=tiktok&utm_medium=video&utm_campaign=fabricated-hadith-1
@@ -132,4 +133,3 @@ https://sanaddai.com/en?utm_source=reddit&utm_medium=post&utm_campaign=show-hn
 - `utm_campaign`: the piece of content or push, lowercase with hyphens: `ramadan-2027`, `chatbot-comparison-3`.
 - Use the same spelling every time. `TikTok` and `tiktok` count as two sources.
 - In profile bios use `utm_medium=bio`, so you can tell bio clicks from post links.
-- Shorter links: `ref=tiktok` also works and shows up as the source.

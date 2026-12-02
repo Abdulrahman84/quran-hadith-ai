@@ -6,6 +6,7 @@ import { fetchApi } from "@/lib/api-url";
 import type { TranslationKey } from "@/lib/i18n";
 import type { RetrievalResponse, ShareableAnswer } from "@/lib/retrieval/types";
 import { isShareId, sharedAnswerUrl, siteLanguageOf } from "@/lib/share/snapshot";
+import { trackEvent } from "@/lib/web-analytics";
 
 type ShareState =
   | { kind: "idle" }
@@ -101,6 +102,7 @@ export function ShareAnswerButton({ retrieval, share, t }: ShareAnswerButtonProp
     try {
       const url = await createShareLink(retrieval, share);
       setSharedUrl(url);
+      trackEvent("Share", { mode: "ask" });
       await deliver(url);
     } catch (error) {
       console.error("[share] Creating a share link failed.", error);

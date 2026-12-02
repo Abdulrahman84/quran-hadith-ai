@@ -15,8 +15,8 @@ services:
         value: 0.0.0.0
       - key: NEXT_PUBLIC_CONVEX_URL
         value: https://tacit-dolphin-856.convex.cloud
-      - key: NEXT_PUBLIC_ANALYTICS_DOMAIN
-        value: sanaddai.com
+      - key: NEXT_PUBLIC_ANALYTICS_WEBSITE_ID
+        value: UMAMI_WEBSITE_ID_PLACEHOLDER
       - key: DASHBOARD_INGEST_SECRET
         sync: false
       - key: OPENROUTER_API_KEY
