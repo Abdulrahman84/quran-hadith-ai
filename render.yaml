@@ -16,7 +16,7 @@ services:
       - key: NEXT_PUBLIC_CONVEX_URL
         value: https://tacit-dolphin-856.convex.cloud
       - key: NEXT_PUBLIC_ANALYTICS_WEBSITE_ID
-        value: UMAMI_WEBSITE_ID_PLACEHOLDER
+        value: 337f93df-b2db-4b06-854c-385c915bb414
       - key: DASHBOARD_INGEST_SECRET
         sync: false
       - key: OPENROUTER_API_KEY
