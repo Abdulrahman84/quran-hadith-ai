@@ -91,3 +91,41 @@ test("the footer links to the Quran and hadith pages", () => {
   assert.match(footer, /localize\("\/quran"\)/);
   assert.match(footer, /localize\("\/hadith"\)/);
 });
+
+function record(overrides) {
+  return { sourceKind: "quran", sourceReference: "", surahNumber: null, ayahNumber: null, ...overrides };
+}
+
+test("cited records link to their Quran or hadith page", () => {
+  const { sourcePagePath, parseSunnahUrl } = loadModule("src/lib/sources/source-paths.ts");
+
+  assert.equal(sourcePagePath(record({ surahNumber: 2, ayahNumber: 255 })), "/quran/2/255");
+  assert.equal(sourcePagePath(record({ sourceKind: "tafsir", surahNumber: 1, ayahNumber: 7 })), "/quran/1/7");
+  assert.equal(sourcePagePath(record({ surahNumber: 115, ayahNumber: 1 })), null);
+  assert.equal(sourcePagePath(record({ surahNumber: 2, ayahNumber: null })), null);
+
+  const hadith = (url) => sourcePagePath(record({ sourceKind: "hadith", sourceReference: url }));
+
+  assert.equal(hadith("https://sunnah.com/bukhari:1"), "/hadith/bukhari/1");
+  assert.equal(hadith("https://sunnah.com/muslim:8a"), "/hadith/muslim/8a");
+  assert.equal(hadith("https://sunnah.com/abudawud:1697/1698a"), "/hadith/abudawud/1697-1698a");
+  assert.equal(hadith("https://sunnah.com/malik:1"), null, "collections without pages get no link");
+  assert.equal(hadith("Sahih al-Bukhari 1"), null);
+  assert.equal(parseSunnahUrl("https://sunnah.com/bukhari:5709-5712").number, "5709-5712");
+});
+
+test("the linked hadith collections are exactly the ones with pages", () => {
+  const { hadithPageSlugs } = loadModule("src/lib/sources/source-paths.ts");
+  const slugs = [...readSource("src/lib/sources/hadith.ts").matchAll(/^  ([a-z]+): "[a-z_]+",$/gm)].map((match) => match[1]);
+
+  assert.deepEqual([...hadithPageSlugs], slugs);
+});
+
+test("search, check and shared answer cards link each citation to its page", () => {
+  for (const file of ["src/components/search/source-record-card.tsx", "src/components/check/check-source-card.tsx"]) {
+    assert.match(readSource(file), /<SourcePageLink language=\{language\} record=\{record\} t=\{t\} \/>/, file);
+  }
+
+  // The app bundle has no source pages, so the app links to the website.
+  assert.match(readSource("src/components/source-page-link.tsx"), /isNativeApp[\s\S]*\$\{siteUrl\}\$\{href\}/);
+});

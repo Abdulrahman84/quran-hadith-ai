@@ -2,6 +2,7 @@ import "server-only";
 
 import { hadithCollections } from "@/lib/retrieval/hadith-collections";
 import { hadithDatabase } from "@/lib/sources/source-db";
+import { parseSunnahUrl } from "@/lib/sources/source-paths";
 
 type CollectionId = (typeof hadithCollections)[number]["id"];
 
@@ -36,8 +37,6 @@ export type Hadith = {
 };
 
 // Mostly plain numbers ("603", "8a"); a few ranges ("5709-5712", "1697/1698a"), where "/" becomes "-" to fit in a URL.
-const sunnahUrl = /^https:\/\/sunnah\.com\/[a-z]+:([0-9][0-9A-Za-z/-]*)$/;
-
 type CollectionIndex = {
   /** sunnah.com numbers in reading order. */
   numbers: string[];
@@ -120,7 +119,7 @@ function collectionIndex(id: CollectionId): CollectionIndex {
     const byNumber = new Map<string, number[]>();
 
     for (const row of rows) {
-      const number = sunnahUrl.exec(row.url)?.[1]?.replaceAll("/", "-");
+      const number = parseSunnahUrl(row.url)?.number;
 
       if (number) {
         byNumber.set(number, [...(byNumber.get(number) ?? []), Number(row.id)]);

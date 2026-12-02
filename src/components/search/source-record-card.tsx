@@ -1,3 +1,4 @@
+import { SourcePageLink } from "@/components/source-page-link";
 import { SourceRecordText } from "@/components/source-record-text";
 import type { Language, TranslationKey } from "@/lib/i18n";
 import { formatSourceRecordTitle } from "@/lib/retrieval/source-display";
@@ -42,6 +43,7 @@ export function SourceRecordCard({ record, language, t }: SourceRecordCardProps)
         </p>
       ) : null}
       <SourceRecordText language={language} record={record} t={t} />
+      <SourcePageLink language={language} record={record} t={t} />
     </article>
   );
 }

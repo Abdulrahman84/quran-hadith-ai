@@ -35,8 +35,9 @@ Done:
 - [x] English at its own URLs under `/en`, with `hreflang` links and both languages in the sitemap
 
 Next:
-- [ ] Submit `https://sanaddai.com/sitemap.xml` in Google Search Console after deploying.
-- [ ] Public pages people can land on from search, for example `/topics/patience`, `/surah/2/255`, `/hadith/bukhari/1`. Each shows the real text and its citation, with its own title, description and preview image.
+- [x] Submit `https://sanaddai.com/sitemap.xml` in Google Search Console after deploying.
+- [x] Public pages people can land on from search: every ayah (`/quran/2/255`) and every hadith in the six books (`/hadith/bukhari/1`), in both languages, each with its own title and description.
+- [ ] Topic pages (`/topics/patience`) that gather the ayahs and hadith on one subject.
 - [x] Shareable answers: a link that opens a read-only answer page, so every share brings in new visitors.
 
 ## 3. App Store and Play listings
@@ -69,8 +70,8 @@ Ask a general chatbot and Sanad the same tricky question and record both answers
 ### "Check it yourself" links
 Every citation should open the source text with its reference (book, number, grader). Invite people to verify it: that confidence is the selling point.
 
-- [ ] Link each hadith citation to its source text with collection, number and grader.
-- [ ] Link Quran and tafsir citations to the surah and ayah.
+- [x] Link each hadith citation to its page with the full text, collection, number and grader.
+- [x] Link Quran and tafsir citations to the ayah page with its tafsir.
 - [ ] Add a "Verify this source" prompt next to citations.
 
 ### Show what it refuses to do
@@ -105,7 +106,7 @@ One endorsement from a scholar is worth more than ads.
 The website counts visits with Umami Cloud (free Hobby plan): no cookies, nothing stored on the device, no IP addresses kept, totals only. The privacy page says exactly what it records. The apps send nothing; App Store Connect and Play Console downloads cover them.
 
 - [x] Add a privacy-friendly tool (Umami). It is off unless `NEXT_PUBLIC_ANALYTICS_WEBSITE_ID` is set when the site is built, and never runs in the app build.
-- [ ] Create the Umami website for `sanaddai.com` and put its website ID in `render.yaml` and on Render.
+- [x] Create the Umami website for `sanaddai.com` and put its website ID in `render.yaml` and on Render.
 - Events go from the browser straight to `gateway.umami.is`. Don't route them through this site: Umami reads the visitor IP from Cloudflare's header, so a relay would make every visit look like the Render server.
 - [ ] Use UTM links on everything posted.
 
