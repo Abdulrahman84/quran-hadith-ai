@@ -11,7 +11,7 @@ export function getRecordText(record: SourceRecord, language: RetrievalLanguage)
     return [record.englishText, record.tafsirText].filter(Boolean).join("\n");
   }
 
-  if (language === "arabic") {
+  if (language === "arabic" || record.sourceKind === "grading") {
     return record.arabicText;
   }
 

@@ -1,3 +1,4 @@
+import { searchGradingReferences } from "./grading-references";
 import { searchHadithSources, startHadithQueryPlan } from "./hadith-mcp";
 import { getHadithSearchMode } from "./hadith-hybrid";
 import { createQueryEmbedder, startSharedQueryEmbedding, type SharedQueryEmbedding } from "./query-embedding";
@@ -86,6 +87,8 @@ export async function searchSources(
   const hadithQueryPlan = isExplicitQuranOnlyRequest(query) ? undefined : startHadithQueryPlan(query, language);
   // A Fusha rewrite for dialect, Arabizi and misspelled questions, also started alongside routing.
   const questionRewrite = startQuestionRewrite(query, language);
+  // Classical gradings of a specific circulated saying, searched alongside everything else.
+  const gradingSearch = isExplicitQuranOnlyRequest(query) ? undefined : searchGradingReferences(query, language);
   const routeDecision = await planSourceRouteDecision(query);
   const routes = routeDecision.routes;
   // One embedding request serves both the Quran vector search and the hadith semantic search.
@@ -117,19 +120,22 @@ export async function searchSources(
   );
   const quranOnly = isExplicitQuranOnlyRequest(query);
   const allRecords = responses.flatMap((response) => response.records);
-  const records = orderRecords(allRecords, query, quranOnly);
+  const grading = gradingSearch ? await gradingSearch : undefined;
+  // A matched grading answers "is this saying authentic?" directly, so it is shown and cited first.
+  const records = [...(grading?.records ?? []), ...orderRecords(allRecords, query, quranOnly)];
 
   return {
-    status: combinedStatus(responses),
+    status: grading?.records.length ? "ok" : combinedStatus(responses),
     query,
     retrievalQuery: responses.map((response) => response.retrievalQuery).filter(Boolean).join(" | ") || query,
     sourceMode: sourceModeForRoutes(routes),
     records,
-    warnings: responses.flatMap((response) => response.warnings),
+    warnings: [...responses.flatMap((response) => response.warnings), ...(grading?.warnings ?? [])],
     provenanceNotes: [
       `Source tool router: ${routeDecision.planner}${routeDecision.reason ? ` (${routeDecision.reason})` : ""}.`,
       ...(routeDecision.warning ? [`Source tool router fallback warning: ${routeDecision.warning}`] : []),
       ...responses.flatMap((response) => response.provenanceNotes),
+      ...(grading?.provenanceNotes ?? []),
     ],
   };
 }

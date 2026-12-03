@@ -8,6 +8,10 @@ function arabicRecordTitle(record: SourceRecord) {
 }
 
 export function arabicRecordMetadata(record: SourceRecord) {
+  if (record.sourceKind === "grading") {
+    return [arabicRecordTitle(record), "النوع: حكم أحد علماء الحديث على قول مشتهر", `المصدر: ${record.sourceReference}`];
+  }
+
   if (record.sourceKind === "hadith") {
     return [
       arabicRecordTitle(record),
