@@ -352,3 +352,23 @@ test("without a usable shared vector the Hadith MCP embeds the question itself",
   assert.equal(refusingResponse.records[0].hadithNumber, "1:103");
   assert.ok(refusingResponse.provenanceNotes.some((note) => note.includes("refused the query_embedding argument")));
 });
+
+test("chapter titles from meeAtif are dropped because the dataset repeats one per book", async () => {
+  const withChapter = (dataset) => ({
+    ...hadithResult(dataset === "test" ? "bukhari" : "nasai", dataset === "test" ? "1:1" : "1:2", 1),
+    chapter: "Chapter: Interpreting The Saying Of Allah",
+    source_dataset: dataset,
+  });
+  const { hadithMcp } = loadHadithMcp({
+    env: hadithEnv,
+    callTool: async ({ arguments: args }) => ({
+      structuredContent: searchOutput(args.query, [withChapter("meeAtif/hadith_datasets"), withChapter("test")]),
+    }),
+  });
+
+  const response = await hadithMcp.searchHadithSources("siwak", "english");
+
+  const chapters = Object.fromEntries(Array.from(response.records, (item) => [item.collection, item.chapter]));
+  assert.equal(chapters.nasai, null);
+  assert.equal(chapters.bukhari, "Chapter: Interpreting The Saying Of Allah");
+});
