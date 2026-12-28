@@ -1,8 +1,9 @@
 import { sitemapXml } from "@/lib/sitemaps";
+import { xmlResponse } from "@/lib/xml-response";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_request: Request, { params }: { params: Promise<{ name: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
   const xml = name.endsWith(".xml") ? sitemapXml(name.slice(0, -".xml".length)) : null;
 
@@ -10,5 +11,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ nam
     return new Response("Not found", { status: 404 });
   }
 
-  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8" } });
+  return xmlResponse(request, xml);
 }

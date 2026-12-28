@@ -46,9 +46,11 @@ function loadTsModule(filename) {
     Buffer,
     crypto: globalThis.crypto,
     exports: loaded.exports,
+    Headers,
     module: loaded,
     process,
     require: createTsRequire(filename),
+    Response,
     TextEncoder,
   }, { filename });
 

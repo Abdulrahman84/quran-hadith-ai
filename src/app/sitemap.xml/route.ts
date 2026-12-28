@@ -1,7 +1,8 @@
 import { sitemapIndexXml } from "@/lib/sitemaps";
+import { xmlResponse } from "@/lib/xml-response";
 
 export const dynamic = "force-dynamic";
 
-export function GET() {
-  return new Response(sitemapIndexXml(), { headers: { "Content-Type": "application/xml; charset=utf-8" } });
+export function GET(request: Request) {
+  return xmlResponse(request, sitemapIndexXml());
 }
