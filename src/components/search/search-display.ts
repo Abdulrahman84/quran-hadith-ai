@@ -69,6 +69,10 @@ export function warningToneClass(warning: RetrievalWarning) {
 }
 
 export function sourceKindLabel(record: SourceRecord, t: Translate) {
+  if (record.sourceKind === "grading") {
+    return t("routes.grading");
+  }
+
   if (record.sourceKind === "hadith") {
     return t("routes.hadith");
   }

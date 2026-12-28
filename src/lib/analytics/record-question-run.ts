@@ -16,11 +16,10 @@ function getRunStatus(response: RetrievalResponse) {
 }
 
 export async function recordQuestionRun(input: RecordQuestionRunInput) {
+  // Grading references are not counted: the run log's counts are fixed to these three kinds.
   const counts = input.response.records.reduce(
-    (total, record) => ({
-      ...total,
-      [record.sourceKind]: total[record.sourceKind] + 1,
-    }),
+    (total, record) =>
+      record.sourceKind === "grading" ? total : { ...total, [record.sourceKind]: total[record.sourceKind] + 1 },
     { quran: 0, tafsir: 0, hadith: 0 },
   );
 

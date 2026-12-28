@@ -49,7 +49,7 @@ function isStringArray(value: unknown): value is string[] {
 }
 
 function isSourceKind(value: unknown): value is SourceKind {
-  return value === "quran" || value === "tafsir" || value === "hadith";
+  return value === "quran" || value === "tafsir" || value === "hadith" || value === "grading";
 }
 
 function parseGrade(value: unknown): SourceGrade | null | undefined {

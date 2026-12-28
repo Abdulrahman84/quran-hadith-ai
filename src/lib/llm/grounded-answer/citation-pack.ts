@@ -15,6 +15,12 @@ export function buildCitationPack(records: CitationPackRecord[], language: Retri
       const metadata =
         language === "arabic"
           ? arabicRecordMetadata(record)
+          : record.sourceKind === "grading"
+            ? [
+                `${record.displayName} ${record.reference}`,
+                "type: grading reference (a classical hadith scholar's verdict on a circulated saying; Arabic text)",
+                `source: ${record.sourceReference}`,
+              ]
           : record.sourceKind === "hadith"
             ? [
                 `${record.displayName} ${record.reference}`,
@@ -56,6 +62,11 @@ export function selectAnswerRecords(records: SourceRecord[], prioritizedRecordId
   records.forEach((record, index) => {
     if (prioritizedIds.has(record.id)) {
       add(record, index);
+    }
+  });
+  records.forEach((record, index) => {
+    if (record.sourceKind === "grading") {
+      add(record, index, 3);
     }
   });
   records.forEach((record, index) => {

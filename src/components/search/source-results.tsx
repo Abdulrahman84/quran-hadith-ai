@@ -28,7 +28,7 @@ type SourceResultsProps = {
 export function SourceResults({ records, filter, onFilterChange, page, onPageChange, language, t }: SourceResultsProps) {
   const sourceRecords = useMemo(() => {
     if (filter === "hadith") {
-      return records.filter((record) => record.sourceKind === "hadith");
+      return records.filter((record) => record.sourceKind === "hadith" || record.sourceKind === "grading");
     }
 
     if (filter === "quran") {
