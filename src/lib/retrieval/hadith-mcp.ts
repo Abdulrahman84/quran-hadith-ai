@@ -118,6 +118,15 @@ function normalizeGrade(grade: HadithGrade | null): SourceGrade | null {
   };
 }
 
+// meeAtif/hadith_datasets gives every hadith in a book the number and title of that book's first chapter
+// (nasai:2, on the siwak, is labelled "Interpreting the saying of Allah: when you intend to offer salah").
+// A wrong chapter title on a citation misleads readers and the reranker, so it is dropped for that dataset.
+const datasetsWithUnreliableChapters = ["meeAtif/hadith_datasets"];
+
+function reliableChapter(record: HadithSearchResult): string | null {
+  return datasetsWithUnreliableChapters.includes(record.source_dataset) ? null : record.chapter;
+}
+
 function normalizeRecord(record: HadithSearchResult): SourceRecord {
   return {
     id: `${record.collection}:${record.hadith_number}:${record.rank}`,
@@ -126,7 +135,7 @@ function normalizeRecord(record: HadithSearchResult): SourceRecord {
     displayName: record.display_name,
     reference: record.hadith_number,
     book: record.book,
-    chapter: record.chapter,
+    chapter: reliableChapter(record),
     hadithNumber: record.hadith_number,
     surahNumber: null,
     surahName: null,
